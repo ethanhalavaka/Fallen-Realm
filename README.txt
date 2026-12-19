@@ -1,9 +1,9 @@
-CHRONICLES OF THE FALLEN REALM — V3: THE ADVENTURER'S PATH
+CHRONICLES OF THE FALLEN REALM — V4: THE WAYS OF THE WANDERER
 
 INSTALL OR UPDATE (GITHUB PAGES / iPHONE)
 1. In your existing game, open Settings and export a JSON backup of your campaign(s).
-2. Extract all files from the V3 ZIP into one folder.
-3. Open your existing GitHub repository. Choose Add file > Upload files and select all 15 extracted files (not the ZIP or enclosing folder). Commit to main.
+2. Extract all files from the V4 ZIP into one folder.
+3. Open your existing GitHub repository. Choose Add file > Upload files and select all 17 extracted files (not the ZIP or enclosing folder). Commit to main.
 4. Keep GitHub Pages enabled for main / (root). Wait for the deployment to finish, then refresh your game in Safari. For an installed home-screen app, close it completely and reopen it.
 5. Keep the same site address to access existing browser-local saves. If required, use Import save on the campaign screen to restore a backup.
 No server, subscriptions, external libraries or keys are needed. On desktop, index.html may be opened locally (browser storage support varies).
@@ -27,4 +27,22 @@ Recruit story and dungeon allies. Four active companions earn battle XP/bonds, a
 
 STORY & DIFFICULTY
 Five chapters, 78 authored narrative scenes with choices and consequences involving factions, political alliances and ancient gates. Seven final conclusions (five successful, two ruin/exile), not counting chapter-I resolutions. No dungeon clear requirement. Difficulty remains adjustable at any time through Settings, with separate combat, XP, loot, costs and check modifiers.
-This is a browser-local, phone-friendly original RPG. V3 keeps the original save key; balance has changed and long-run balance is not exhaustively playtested.
+This is a browser-local, phone-friendly original RPG. V4 keeps the original save key; balance has changed and long-run balance is not exhaustively playtested.
+
+
+VERSION 4 — DUNGEON EVENTS
+There are now 25 event types (10 previous, 15 additional) and three text variants per type, with new randomized combinations every expedition and no repeated event type within new eight-stage runs. The last stage is always a boss. New events include forgotten shrines, mineral veins, enchanted fountains, runestone wagers, abandoned forges, wandering spirits, creature nests, obstacle trials, lost contracts, friendly camps, relic vaults, crossroads, bandit tolls, lost archives and adventurer rumours. Choices have different rewards, risks and stat checks; some provide safe alternatives. Material tempering in a dungeon uses carried materials, not city storage.
+
+INN RECRUITMENT
+Town > Inn contains six ordinary visitors with varied grades, roles, levels and prices. The list refreshes after two in-game days or after a quest or dungeon completion. Recruiting sends a character to your active party if it has space, otherwise the reserve. No real-time waiting is needed.
+Nine exceptional adventurers (one per dungeon) are discoverable via message/rumour rooms. A successful Charisma check or paid introduction secures a lead. The recruit joins the Inn only AFTER you complete that expedition; dying or abandoning the dungeon loses the pending introduction. Special guests remain in the inn until hired, and provide unique combat/check/healing benefits. Repeat expeditions can reveal missed leads. Existing V3 dungeon runs continue with their original room types.
+
+WEAPON TECHNIQUES AND REQUIREMENTS
+22 weapon families (198 named grades from F through SSS); 15 new families. Sword bonuses, spear opening strikes, crossbow penetration/reload, hammer stagger, daggers and rapiers with critical benefits, wand and staff mana recovery, and more. These mechanics apply on attacking turns, including attack skills. Alternate crossbow and rune-cannon attacks are weaker while reloading. Weapon cards, the combat screen and Stats show technique details. Calculated Attack is the base rating before situational technique bonuses.
+Some powerful families require permanent stats (initial stats, allocated points and natural class growth). Requirements rise with grade; the card shows current permanent stats. Gear and temporary bonuses do not qualify. These special weapons can be collected/forged before meeting requirements but cannot be equipped by the player, and are player-only rather than ally gifts. All old weapons remain usable. A special weapon may be unequipped to ascend if it has insufficient stats for the next grade.
+New weapon families can appear as loot, in market stock and in the forge. Rare restricted weapons also appear in relic vaults. Market stock is refreshed once upon migration to V4, then follows the usual completion rules.
+
+BRANCHING EVOLUTION
+Weapon: at first grade ascension (+3 enhancement, next-grade materials and gold), choose one of three permanent family-appropriate specialisations. Six paths across the weapon families: Keen (crit and damage), Bulwark (defence and retaliation protection), Sundering (armour penetration), Arcane (mana and damage), Concord (pet/ally support), Vampiric (health recovery). Future ascensions keep the selected path. An existing unbranched SSS weapon can be attuned for 3 Origin Fragment and gold.
+Pets: at the next grade evolution with enough battle bonds, select Predator (damage), Guardian (defence), or Porter (storage). Subsequent grade evolutions preserve and strengthen the branch. Existing max-grade pets can attune for 45 bonds. Permanent paths are shown on item and pet cards and use existing automatic calculations. Elemental familiars continue to develop through the Arcana skill rather than animal branches.
+V4 tests exercise save migration, all weapon families' attacking turns, restricted equip checks, branch advancement, every additional room action with sufficient resources, generated dungeon variety, inn rotations, rare guest availability and all primary screens. Physical iPhone and long-term game balance remain untested.
