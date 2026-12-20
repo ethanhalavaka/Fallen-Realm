@@ -4,7 +4,7 @@ const POTENTIAL_CUTS=[3000,5900,7900,9100,9700,9900,9980,9998,10000];
 function rollPotential(){let n=rnd(1,10000);return POTENTIAL_CUTS.findIndex(c=>n<=c)}
 rareHireRank=function(){return rollPotential()};
 function trainedLevel(potential){return Math.max(1,Math.min(29,9+potential*10,Math.max(1,(s?.level||1)+rnd(-3,3))))}
-function insightRank(){return Math.max(skillRank('Eye of Insight'),...partyActive().map(a=>a.insightRank??-1))}
+function insightRank(){return Math.max(skillRank('Eye of Perception'),...partyActive().map(a=>a.insightRank??-1))}
 function potentialLabel(a){
  if(a===s)return 'SSS';
  let r=insightRank(),p=a?.potential;
@@ -21,21 +21,21 @@ function progressTextV8(a=s){
  '<br><small>'+(max&&(ceiling||capped)?'No further levels beyond '+levelCap(a)+'.':a.rank>=8?'Final advancement tier.':(ceiling||capped?'Next: ':'If further growth is possible: ')+RANKS[a.rank+1]+' '+(PET_BOOK_CLASSES.includes(a.class)?esc(a.class)+' book':'compatible class book')+' at level '+levelCap(a)+'.')+'</small>'
 }
 progressText=progressTextV8;
-addSkill('Finesse','Eye of Insight','Passive','Discern the hidden potential of all recruits and pets. F reveals F/E exactly and D+ as a lower bound; each upgrade extends your sight by one grade. The strongest active party user applies.', 'Wisdom',5,[],1,1);
+addSkill('Signature','Eye of Perception','Passive','Discern the hidden potential of all recruits and pets. F reveals F/E exactly and D+ as a lower bound; each upgrade extends your sight by one grade. The strongest active party user applies.', 'Wisdom',5,[],1,1);
 const oldInsightReq=reqDetails;
-reqDetails=function(n){if(n!=='Eye of Insight')return oldInsightReq(n);let v=s.skills[n],r=v?.rank??-1,lev=1+Math.max(0,r+1)*2,missing=[];if(s.level<lev&&(!v||v.mastery<8*(r+1)))missing.push('Level '+lev+' or '+8*(r+1)+' mastery');if(r>=8)missing.push('Max rank');return {ok:!missing.length&&s.sp>=1&&!s.battle,missing,min:0,lev,cost:1,affinity:0,reason:missing.join(' · ')}};
-function insightInfo(){let r=insightRank();return r<0?'Potential is hidden. Learn Eye of Insight in Finesse, or train an ally in town.':'Eye of Insight '+RANKS[r]+' · '+(r+2>=8?'All potential ceilings revealed.':'Exact through '+RANKS[r+1]+'; '+RANKS[r+2]+'+ may be higher.')}
-function insightNotice(){return '<div class="notice"><b>'+esc(insightInfo())+'</b> '+button('Eye of Insight','go(\'Skills\');sub=\'Finesse\';render()',false,'small')+'</div>'}
+reqDetails=function(n){if(n!=='Eye of Perception')return oldInsightReq(n);let v=s.skills[n],r=v?.rank??-1,lev=1+Math.max(0,r+1)*2,missing=[];if(s.level<lev&&(!v||v.mastery<8*(r+1)))missing.push('Level '+lev+' or '+8*(r+1)+' mastery');if(r>=8)missing.push('Max rank');return {ok:!missing.length&&s.sp>=1&&!s.battle,missing,min:0,lev,cost:1,affinity:0,reason:missing.join(' · ')}};
+function insightInfo(){let r=insightRank();return r<0?'Potential is hidden. Eye of Perception is in Signature; train companions in town.':'Eye of Perception '+RANKS[r]+' · '+(r+2>=8?'All potential ceilings revealed.':'Exact through '+RANKS[r+1]+'; '+RANKS[r+2]+'+ may be higher.')}
+function insightNotice(){return '<div class="notice"><b>'+esc(insightInfo())+'</b> '+button('Eye of Perception','go(\'Skills\');sub=\'Signature\';render()',false,'small')+'</div>'}
 function allyInsightCost(a){return price(35*((a.insightRank??-1)+2)**2)}
-function trainInsight(i){let a=s.allies[i],r=a?.insightRank??-1;if(!a||s.location!=='town'||s.battle||s.dead||s.pending.length||r>=8||a.level<1+(r+1)*2)return;if(!pay(allyInsightCost(a)))return;a.insightRank=r+1;advanceClock(60,'town');commit(a.name+' learned Eye of Insight '+RANKS[a.insightRank]+'.')}
-allyProgressText=function(a){let r=a.insightRank??-1,can=r<8&&a.level>=1+(r+1)*2,c=allyInsightCost(a);return '<div class="tile section">'+progressText(a)+signaturesText(a)+'<p>Eye of Insight: '+(r<0?'Unlearned':RANKS[r])+'</p>'+button(r>=8?'Maximum insight':(r<0?'Learn':'Upgrade')+' Eye · '+money(c),'trainInsight('+s.allies.indexOf(a)+')',!can||s.location!=='town'||s.gold<c||!!s.battle,'small')+(r<8&&!can?'<small>Requires level '+(1+(r+1)*2)+'.</small>':'')+'</div>'};
+function trainInsight(i){let a=s.allies[i],r=a?.insightRank??-1;if(!a||s.location!=='town'||s.battle||s.dead||s.pending.length||r>=8||a.level<1+(r+1)*2)return;if(!pay(allyInsightCost(a)))return;a.insightRank=r+1;advanceClock(60,'town');commit(a.name+' learned Eye of Perception '+RANKS[a.insightRank]+'.')}
+allyProgressText=function(a){let r=a.insightRank??-1,can=r<8&&a.level>=1+(r+1)*2,c=allyInsightCost(a);return '<div class="tile section">'+progressText(a)+signaturesText(a)+'<p>Eye of Perception: '+(r<0?'Unlearned':RANKS[r])+'</p>'+button(r>=8?'Maximum insight':(r<0?'Learn':'Upgrade')+' Eye · '+money(c),'trainInsight('+s.allies.indexOf(a)+')',!can||s.location!=='town'||s.gold<c||!!s.battle,'small')+(r<8&&!can?'<small>Requires level '+(1+(r+1)*2)+'.</small>':'')+'</div>'};
 const previousAllyAdd8=allyAdd;
 allyAdd=function(name,role,potential=rollPotential(),level=undefined,cls=undefined){
  potential=clamp(potential,0,8);let lv=clamp(level??trainedLevel(potential),1,Math.min(29,9+potential*10)),r=Math.floor(lv/10);
  if(!previousAllyAdd8(name,role,r))return false;
  let a=s.allies.at(-1);Object.assign(a,{level:lv,rank:r,potential,v8Progression:true,v6Progression:true,insightRank:-1,bookHistory:[]});if(cls)a.class=cls;
  for(let j=1;j<=r;j++){let b=randomBook(a.class,j),n=bookSkill(b);a.bookHistory.push({grade:j,spec:b.spec,skill:n,effect:SKILL_INFO[n].bookEffect,source:'Prior training'});}
- if(skill('Eye of Insight'))mastery('Eye of Insight',1);return true
+ if(skill('Eye of Perception'))mastery('Eye of Perception',1);return true
 };
 const PET_BOOK_CLASSES=['Beast','Mount','Construct','Elemental'],PET_SPECS=['Predator','Guardian','Porter'];
 function petClass(p){return p?.type&&ELEMENTALS[p.type]?'Elemental':MOUNT_SPECIES.has(petSpecies(p).key)?'Mount':/golem|construct/i.test(petSpecies(p).key)?'Construct':'Beast'}
@@ -63,7 +63,7 @@ function grantPetXP(p,n){let left=Math.max(0,Math.floor(n));if(atCap(p)){p.level
 feedPetXP=function(n){if(!s.pet)return n;return grantPetXP(s.pet,n)};
 feedElementXP=function(n){let p=ensureElemental();return p?.active?grantPetXP(p,n):n};
 const previousAllyXP8=allyXP;
-allyXP=function(n){previousAllyXP8(n);for(let p of activePets())grantPetXP(p,Math.round(n*activeRewardModifiers().xp*s.settings.xp/100));if(skill('Eye of Insight'))mastery('Eye of Insight',1)};
+allyXP=function(n){previousAllyXP8(n);for(let p of activePets())grantPetXP(p,Math.round(n*activeRewardModifiers().xp*s.settings.xp/100));if(skill('Eye of Perception'))mastery('Eye of Perception',1)};
 const previousClassBook8=classBook,previousRandomBook8=randomBook,previousApplicable8=applicableBook,previousApplyBook8=applyBook,previousBookActions8=bookItemActions,previousItemStats8=itemStats;
 classBook=function(cls,spec,rank){if(!PET_BOOK_CLASSES.includes(cls))return previousClassBook8(cls,spec,rank);if(!PET_SPECS.includes(spec)||rank<1||rank>8)return null;return {id:uid(),kind:'book',bookClass:cls,spec,rank,qty:1,weight:.35,icon:'▤',name:RANKS[rank]+' '+cls+' · '+spec+' Class Book'}};
 randomBook=function(cls,rank,guild=false){return PET_BOOK_CLASSES.includes(cls)?classBook(cls,choose(PET_SPECS),rank):previousRandomBook8(cls,rank,guild)};
@@ -106,4 +106,4 @@ function migratePotential8(state){
 }
 const previousNormalize8=normalize;
 normalize=function(){if(!s)return;migratePotential8(s);migratePotential8(s.resurrectionCheckpoint?.state);previousNormalize8();ensureElemental();for(let a of s.allies){a.potential??=Math.max(a.rank,rollPotential());a.insightRank??=-1}};
-render();
+

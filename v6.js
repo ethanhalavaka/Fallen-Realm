@@ -1,7 +1,7 @@
 'use strict';
 const v5Normalize=normalize,v5Character=character,v5ItemStats=itemStats,v5ItemRow=itemRow,v5SellValue=sellValue,v5ActiveEffect=activeEffect,v5ClassCanEquip=classCanEquip,v5ScaleTerms=weaponScaleTerms,v5PartyHasClass=partyHasClass,v5AllyAttack=allyAttack,v5PartyDefense=partyDefense,v5BattleRewards=battleRewards,v5BeginBattle=beginBattle,v5Journey=journey,v5BattleUI=battleUI,v5Guild=guild,v5Quest=quest,v5Loot=loot,v5Coin=coin,v5Drop=rollDrop,v5DropGear=dropGear,v5Profile=profile,v5MobileProfile=mobileProfile,v5PetDisplay=petDisplay,v5DungeonUI=dungeonUI;
 let rewardBattleContext=null;
-function levelCap(a=s){return Math.max(9+clamp(a.rank,0,8)*10,a.legacyCap||0)}
+function levelCap(a=s){return a===s?9+earnedPlayerTier9(a)*10:Math.max(9+clamp(a.rank,0,8)*10,a.legacyCap||0)}
 function atCap(a=s){return a.level>=levelCap(a)}
 const previousRestriction=equipmentRestriction;equipmentRestriction=function(i){if(!GEAR[i.key]?.allowed&&!WEAPON_CLASS_EXCLUSIONS[i.key])return previousRestriction(i);return 'Eligible: '+Object.keys(CLASSES).filter(c=>classCanEquip(i,c)).join(', ')};
 function classCount(){return Object.keys(CLASSES).length}
@@ -84,7 +84,7 @@ coin=function(n){v5Coin(rewardBattleContext?n:Math.round(n*rewardLootMultiplier(
 loot=function(items){if(rewardBattleContext)return v5Loot(items);let f=rewardLootMultiplier();if(f===1)return v5Loot(items);let scaled=[];for(let i of items){if(i.kind==='book'){scaled.push(i);continue}if(i.kind==='gear'){if(f>=1||Math.random()<f)scaled.push(i);if(f>1&&Math.random()<f-1){let extra=copy(i);extra.id=uid();scaled.push(extra)}}else{let qty=(i.qty||1)*f,whole=Math.floor(qty)+(Math.random()<qty%1?1:0);if(whole>0){i.qty=whole;scaled.push(i)}}}return v5Loot(scaled)};
 normalize=function(){
  if(!s)return;let legacy=!s.v6Progression;
- if(legacy){s.v6Progression=true;s.rank=clamp(Math.max(s.rank,Math.floor(s.level/10)),0,8);if(s.level>89)s.legacyCap=s.level;s.guildRenown=Object.entries(s.quests||{}).filter(([,v])=>v==='claimed').reduce((n,[i])=>n+2+(QUESTS[i]?.rank||0),0);s.regionalMarkets={};s.regionalInns={};s.marketStock=null;s.innStock=null;if(atCap())s.xp=0}
+ if(legacy){s.v6Progression=true;s.rank=earnedPlayerTier9(s);s.guildRenown=Object.entries(s.quests||{}).filter(([,v])=>v==='claimed').reduce((n,[i])=>n+2+(QUESTS[i]?.rank||0),0);s.regionalMarkets={};s.regionalInns={};s.marketStock=null;s.innStock=null;if(atCap())s.xp=0}
  s.bookHistory??=[];s.guildRenown??=0;s.guildBookShops??={};s.fallenTarget??=null;s.innAdvice??={};s.innDrinks??={};v5Normalize();
  for(let a of s.allies){if(!a.v6Progression){a.v6Progression=true;a.rank=clamp(Math.max(a.rank,Math.floor(a.level/10)),0,8);if(a.level>89)a.legacyCap=a.level;a.bookHistory??=[];if(!legacy)for(let r=1;r<=a.rank;r++){let b=randomBook(a.class,r),n=bookSkill(b);a.bookHistory.push({grade:r,spec:b.spec,skill:n,effect:SKILL_INFO[n].bookEffect,source:'Prior training'})}if(atCap(a))a.xp=0}}
 };
@@ -125,12 +125,13 @@ function reanimate(){
 function fallenUI(){let f=s.fallenTarget,p=necroPower();if(!f||!p||s.battle||s.dead)return '';let reason=f.raised?'Already raised':f.kind==='immune'?'This target is immune or has no tetherable soul':f.attempts>=2?'Both attempts used':p<f.rank+(f.boss?1:0)?'A stronger necromancy signature is required':f.kind==='pet'?'May become an undead pet':'May become an undead ally';return '<div class="tile section"><h3>Necromancy · '+esc(f.name)+'</h3><p>'+rtag(f.rank)+' '+reason+'</p><small>'+f.attempts+'/2 attempts · '+necroCost(f)+' MP · '+necroChance(f)+'% chance per eligible attempt. The opportunity ends at the next battle.</small><div class="actionsbar">'+button('Attempt reanimation','reanimate()',!canRaise(f),'small primary')+'</div></div>'}
 beginBattle=function(e,kind){if(s.pending.length)return overflowBlock();if(!s.battle)s.fallenTarget=null;return v5BeginBattle(e,kind)};
 battleRewards=function(e){
- let boss=e.kind==='dungeon'&&s.dungeon?.stage===7,m=rewardModifiers(e.kind==='dungeon'&&s.dungeon?dungeonLevel(s.dungeon.zone):e.rank*10+5),old=s.settings.loot;rewardBattleContext=m;s.settings.loot=old*m.loot;
+ let boss=e.kind==='dungeon'&&s.dungeon?.stage===7,m=rewardModifiers(e.kind==='dungeon'&&s.dungeon?dungeonLevel(s.dungeon.zone):(e.enemyLevel??e.rank*10+5)),old=s.settings.loot;rewardBattleContext=m;s.settings.loot=old*m.loot;
  try{
  let r=v5BattleRewards(e);s.fallenTarget=fallenRecord(e,boss);
  let grade=e.rank+1;if(grade<=8){
  let eligible=[s,...partyActive(),...activePets()].filter(a=>a.rank===e.rank&&a.rank<a.potential&&atCap(a)&&!allBooks().some(b=>applicableBook(b,a))),need=eligible[0],first=boss&&!s.dungeonHistory[s.dungeon.zone];
- if(first||(boss&&need)||Math.random()<.035*m.loot){let cls=need?(PET_BOOK_CLASSES.includes(need.class)?need.class:relatedBookClass(need.class)):(Math.random()<.75?relatedBookClass(s.class):choose([...Object.keys(CLASSES),...PET_BOOK_CLASSES])),b=randomBook(cls,grade);v5Loot([b]);r.drops.push(b);log('Class book secured: '+b.name+'.')}
+ let gate=boss&&dungeonLevel(s.dungeon.zone)%10===9&&s.rank===e.rank&&s.rank<s.potential&&!allBooks().some(b=>b.rank===grade&&bookClassCompatible(s.class,b.bookClass));
+ if(first||gate||(boss&&need)||Math.random()<.035*m.loot){let cls=gate?relatedBookClass(s.class):need?(PET_BOOK_CLASSES.includes(need.class)?need.class:relatedBookClass(need.class)):(Math.random()<.75?relatedBookClass(s.class):choose([...Object.keys(CLASSES),...PET_BOOK_CLASSES])),b=randomBook(cls,grade);v5Loot([b]);r.drops.push(b);log('Class book secured: '+b.name+'.')}
  }
  if(m.rare&&Math.random()<m.rare){let i=v5DropGear(Math.min(8,e.rank+1));i.name='Champion’s '+i.name;i.enh=Math.max(i.enh,2);i.bonus+=2;v5Loot([i]);r.drops.push(i);log('Danger bonus: exceptional equipment!')}
  return r
@@ -204,12 +205,12 @@ function hasRecipe(c){return Object.keys(c).every(r=>materialCount(+r)>=c[r])}
 function recipeCost(c,g){return Object.entries(c).map(([r,n])=>n+' '+MATERIALS[r]+' ('+materialCount(+r)+'/'+n+')').join(' + ')+' · '+money(g)}
 function recipePay(c,g){if(!hasRecipe(c)||!pay(g))return false;for(let [r,n] of Object.entries(c))consume(+r,n);return true}
 function forgeInfuse(id,k){
- if(s.location!=='town'||s.battle||s.pending.length)return;let i=s.inv.find(i=>i.id===id&&i.kind==='gear'),q=INFUSIONS.find(q=>q.id===k);if(!i||!q||!q.types.includes(i.type)||i.infusion?.id===q.id)return;
+ if(s.location!=='town'||s.battle||s.pending.length)return;let i=s.inv.find(i=>i.id===id&&i.kind==='gear'),q=INFUSIONS.find(q=>q.id===k);if(!i||isBroken9(i)||!q||!q.types.includes(i.type)||i.infusion?.id===q.id)return;
  if(i.infusion&&!confirm('Replace the current engraving?'))return;
  if(!recipePay(combineCosts(i.rank,'infuse',q.stat),recipeGold(i.rank,'infuse')))return;i.infusion={id:q.id,stat:q.stat,value:2+i.rank,name:q.name};s.flags.forged=true;s.forgeCount++;mastery('Smithcraft',2);commit(q.name+' applied · +'+i.infusion.value+' '+ATTR[q.stat]+'.')
 }
 function forgeReroll(id){
- if(s.location!=='town'||s.battle||s.pending.length)return;let i=s.inv.find(x=>x.id===id&&x.kind==='gear');if(!i)return;
+ if(s.location!=='town'||s.battle||s.pending.length)return;let i=s.inv.find(x=>x.id===id&&x.kind==='gear');if(!i||isBroken9(i))return;
  if(!confirm('Reroll the equipment’s bonus attribute and bonus amount? The enhancement, grade, evolution path and engraving stay.'))return;
  if(!recipePay(combineCosts(i.rank,'reroll'),recipeGold(i.rank,'reroll')))return;
  let old=i.aff;i.aff=choose(ATTR.map((_,i)=>i).filter(n=>n!==old));i.bonus=rnd(1,Math.max(2,Math.round((i.rank+1)*1.2)+2));commit('New equipment affix: '+ATTR[i.aff]+' +'+i.bonus+'.')
@@ -234,7 +235,7 @@ dungeonChoice=guarded(priorDungeonChoice);storyChoice=guarded(priorStoryChoice);
 const oldInventory=inventory;inventory=function(){let h=oldInventory();return s.pending.length?h.replace('<div class="content">','<div class="content">'+overflowNotice()):h};
 const oldWorld6=world;world=function(){let h=oldWorld6();return s.pending.length?h.replace('<div class="content">','<div class="content">'+overflowNotice()):h};
 journey=function(){if(s.pending.length&&!s.battle&&!s.dead)return panel('Resolve your loot',overflowNotice()+fallenUI(),'city','Inventory management');return v5Journey().replace('<div class="content">','<div class="content">'+fallenUI())};
-battleUI=function(){let e=s.battle,m=rewardModifiers(e.kind==='dungeon'&&s.dungeon?dungeonLevel(s.dungeon.zone):e.rank*10+5);return v5BattleUI().replace('<div class="content">','<div class="content"><div class="notice compact">Effective party level '+effectivePartyLevel()+' · '+rewardLabel(m)+(m.rare?' · +'+Math.round(m.rare*100)+'% exceptional gear chance':'')+'</div>')};
+battleUI=function(){let e=s.battle,m=rewardModifiers(e.kind==='dungeon'&&s.dungeon?dungeonLevel(s.dungeon.zone):(e.enemyLevel??e.rank*10+5));return v5BattleUI().replace('<div class="content">','<div class="content"><div class="notice compact">Effective party level '+effectivePartyLevel()+' · '+rewardLabel(m)+(m.rare?' · +'+Math.round(m.rare*100)+'% exceptional gear chance':'')+'</div>')};
 dungeonUI=function(){let n=dungeonLevel(s.dungeon.zone),m=rewardModifiers(n);return v5DungeonUI().replace('<div class="content">','<div class="content"><div class="notice compact">Recommended level '+n+' · '+rewardLabel(m)+(m.rare?' · special drop bonus':'')+'</div>')};
 // Resolve large stacks a unit at a time if only a small amount fits.
 function discardUnit(id,where){if(s.battle)return;let list=listFor(where),i=list.find(x=>x.id===id);if(!i||i.equipped||i.locked||!(i.qty>1)||!confirm('Discard one '+i.name+'?'))return;i.qty--;commit('One item discarded.')}

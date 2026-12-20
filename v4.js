@@ -19,7 +19,7 @@ function weaponCombat(i,e,roll){
  r.pierce=clamp(r.pierce,0,.85);
  return r
 }
-itemStats=function(i){let h=v3ItemStats(i);if(i.type==='Weapon'){let q=weaponProfile(i),p=weaponPath(i),req=weaponReqText(i);h+='<br><span class="gold">'+esc(q.label||'Weapon')+'</span> · '+esc(q.desc||'');if(i.path&&p.name)h+='<br><span class="green">'+esc(p.name)+' evolution:</span> '+esc(p.desc);if(req)h+='<br><span class="'+(weaponCanEquip(i)?'green':'red')+'">Requires permanent '+esc(req)+'</span> · Player only'}return h};
+itemStats=function(i){let h=v3ItemStats(i);if(i.type==='Weapon'){let q=weaponProfile(i),p=weaponPath(i),req=weaponReqText(i);h+='<br><span class="gold">'+esc(q.label||'Weapon')+'</span> · '+esc(q.desc||'');if(i.path&&p.name)h+='<br><span class="green">'+esc(p.name)+' evolution:</span> '+esc(p.desc);if(req)h+='<br><span class="'+(weaponCanEquip(i)?'green':'red')+'">Requires permanent '+esc(req)+'</span>'}return h};
 itemRow=function(i,where){let h=v3ItemRow(i,where);if(i.type==='Weapon'&&!i.equipped&&!weaponCanEquip(i)&&where==='Carried'){h=h.replace(/<button([^>]*onclick="equip\([^>]*>)(?:Equip)<\/button>/, '<button disabled$1Requirements unmet</button>')}return h};
 equip=function(id){let i=s.inv.find(x=>x.id===id);if(i?.type==='Weapon'&&!i.equipped&&!weaponCanEquip(i)){toast('Requires '+weaponReqText(i)+'. Permanent attributes include allocation and class growth.');return}v3Equip(id)};
 statsPage=function(){let h=v3StatsPage(),i=stats().weaponItem;if(!i)return h;return h.replace('<h3 class="section">Stat checks</h3>','<h3 class="section">Weapon technique</h3><div class="tile"><b>'+esc(i.name)+'</b><p>'+esc(weaponProfile(i).desc||'')+'</p>'+(i.path?'<small>'+esc(weaponPath(i).name)+' · '+esc(weaponPath(i).desc)+'</small>':'<small>Choose an evolution path at the forge when ascending.</small>')+'</div><h3 class="section">Stat checks</h3>')};
@@ -34,7 +34,7 @@ function checkAscendEquip(i){if(i.equipped&&!weaponCanEquip({...i,rank:i.rank+1}
 forgeItem=function(id,asc){let i=s.inv.find(x=>x.id===id);if(asc&&i?.type==='Weapon'){if(!i.path){toast('Choose a weapon evolution path first.');return}if(!checkAscendEquip(i))return}v3ForgeItem(id,asc)};
 function ascendWeaponPath(id,k){
  if(s.location!=='town'||s.battle)return;
- let i=s.inv.find(x=>x.id===id&&x.type==='Weapon');if(!i||i.path||!weaponPathChoices(i.key).includes(k))return;
+ let i=s.inv.find(x=>x.id===id&&x.type==='Weapon');if(!i||isBroken9(i)||i.path||!weaponPathChoices(i.key).includes(k))return;
  if(i.rank===8){let p=price(1500);if(materialCount(8)<3||s.gold<p)return;if(!confirm('Permanently attune '+i.name+' to '+WEAPON_PATHS[k].name+'?'))return;s.gold-=p;consume(8,3);i.path=k;commit('Weapon attuned to '+WEAPON_PATHS[k].name+'.');return}
  let c=forgeCosts(i,true);if(i.enh<3||s.gold<c.g||materialCount(c.rank)<c.n||!checkAscendEquip(i))return;
  if(!confirm('Ascend '+i.name+' on the permanent '+WEAPON_PATHS[k].name+' path?'))return;i.path=k;v3ForgeItem(id,true)

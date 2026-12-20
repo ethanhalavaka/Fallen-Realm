@@ -1,17 +1,17 @@
 'use strict';
 // Volume VII: turn-based realm calendar, energy, sleep and town schedules.
 const FATIGUE_PRESETS={Storyteller:35,Casual:65,Adventurer:100,Veteran:120,Nightmare:145,Ironman:145};
-for(const [name,preset] of Object.entries(PRESETS)){preset.fatigue=FATIGUE_PRESETS[name];preset.openingHours=name!=='Storyteller'}
-const SERVICE_HOURS={Market:[7,20],Forge:[7,20],Guild:[6,22],Bank:[8,18],'Beast Tamer':[7,19]};
+for(const [name,preset] of Object.entries(PRESETS)){preset.fatigue=FATIGUE_PRESETS[name];preset.openingHours=true}
+const SERVICE_HOURS={Market:[7,21],Forge:[7,21],Guild:[7,21],Bank:[7,21],'Beast Tamer':[7,21]};
 function initClock(state=s){
  if(!state)return;
  if(!Number.isFinite(state.day)||state.day<1)state.day=1;
- if(!Number.isFinite(state.clockMinute))state.clockMinute=480;
+ if(!Number.isFinite(state.clockMinute))state.clockMinute=420;
  state.clockMinute=clamp(Math.floor(state.clockMinute),0,1439);
  if(!Number.isFinite(state.fatigue))state.fatigue=0;
  state.fatigue=clamp(state.fatigue,0,100);
  if(!Number.isFinite(state.lastCampAt))state.lastCampAt=-100000;
- if(state.settings){if(!Number.isFinite(state.settings.fatigue))state.settings.fatigue=FATIGUE_PRESETS[state.mode]??100;if(typeof state.settings.openingHours!=='boolean')state.settings.openingHours=state.mode!=='Storyteller'}
+ if(state.settings){if(!Number.isFinite(state.settings.fatigue))state.settings.fatigue=FATIGUE_PRESETS[state.mode]??100;if(typeof state.settings.openingHours!=='boolean')state.settings.openingHours=true}
 }
 function clockStamp(state=s){initClock(state);return (state.day-1)*1440+state.clockMinute}
 function clockTime(minute=s.clockMinute){let h=Math.floor(minute/60),m=minute%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
