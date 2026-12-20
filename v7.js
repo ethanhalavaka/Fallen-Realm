@@ -166,4 +166,4 @@ world=function(){let h=beforeOutsideWorld();if(s.location==='town'&&!s.dead&&!s.
 serviceMenu=function(){return outsideButton()+beforeOutsideMenu()};
 const beforeOutsideBattleUI=battleUI;
 battleUI=function(){let h=beforeOutsideBattleUI(),e=s.battle;if(e?.kind==='outskirts')h=h.replace('<div class="content">','<div class="content"><div class="notice">'+(e.outsideElite?'Elite hunting encounter':'Open hunting encounter')+' · '+esc(e.outsidePhase||phaseAt())+' · '+esc(OUTSKIRTS_DATA[s.outskirts?.town||s.townId].name)+'</div>');return h};
-render();
+

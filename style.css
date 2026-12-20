@@ -17,3 +17,5 @@
 @media(max-width:355px){.clock-hud{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:5px 8px}.clock-rest{grid-column:1/-1;max-width:none;width:100%;padding:4px}.clock-day span{font-size:10px}}
 .outskirts-header{padding:13px;border:1px solid #526d52;border-radius:7px;background:linear-gradient(120deg,#223b30,#17272a)}.outskirts-header p{font-size:14px;color:#c6d5c9}.hunting-odds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.hunting-odds>div{background:#15232a;padding:10px;border:1px solid #50615c;border-radius:6px}.hunting-odds small{font-size:11px;display:block}.hunting-odds b{font-size:20px;color:#e6d096;display:block;font-variant-numeric:tabular-nums}.choice+.grid{margin-top:11px}
 @media(max-width:700px){.hunting-odds{gap:5px}.hunting-odds>div{padding:7px}.hunting-odds b{font-size:16px}}
+
+.awakening .big-rank{font-size:clamp(16px,3.8vw,26px);padding:7px 10px;text-align:center;max-width:43%;line-height:1.15;white-space:normal;flex-shrink:0}

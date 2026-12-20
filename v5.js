@@ -40,12 +40,12 @@ marketMake=function(){
  for(let i=0;i<14;i++){let key=fixed[i]||choose(keys.filter(k=>!V4_WEAPONS[k]?.rare||rnd(1,100)<=8));if(i>=10&&rnd(1,100)<=65)key=choose(town.stock);let r=stockRank(t,i===5);if(i===0)r=clamp(t+rnd(-1,1),0,8);r=clamp(r,REGION_GRADES[town.id][0],Math.min(8,REGION_GRADES[town.id][1]+1));let it=gear(key,r,true);if(rnd(1,100)<=13)it.enh=rnd(1,3);goods.push({id:uid(),item:it,cost:Math.round((r+1)**2*37+it.enh*18),sold:false})}
  goods.push({id:uid(),item:potion(3),cost:24,sold:false},{id:uid(),item:mat(Math.min(8,t),rnd(2,5)),cost:15*(t+1)**2,sold:false});
  let species=[...new Set([...town.pets,...PET_SPECIES.filter(p=>!p.guildOnly).map(p=>p.key)])],petStock=[],picked=new Set();
- for(let i=0;i<5;i++){let pool=(i<3?town.pets:species).filter(k=>!picked.has(k));if(!pool.length)pool=species.filter(k=>!picked.has(k));let key=choose(pool);picked.add(key);let q=PET_SPECIES.find(p=>p.key===key),rank=rareHireRank(t);if(i===0)rank=Math.min(rank,2);let pet=createPet(key,rank);petStock.push({id:uid(),pet,cost:Math.round(65*(rank+1)**2+q.damage*7+q.carry*2),sold:false})}
+ for(let i=0;i<5;i++){let pool=(i<3?town.pets:species).filter(k=>!picked.has(k));if(!pool.length)pool=species.filter(k=>!picked.has(k));let key=choose(pool);picked.add(key);let q=PET_SPECIES.find(p=>p.key===key),potential=rareHireRank(t);let pet=createPet(key,potential);petStock.push({id:uid(),pet,cost:Math.round(65*(pet.rank+1)**2+q.damage*7+q.carry*2+3*pet.level),sold:false})}
  s.marketStock={generation:(s.marketStock?.generation||0)+1,at:milestoneCount(),day:s.day,items:goods,pets:petStock,town:town.id};return s.marketStock
 };
 innMake=function(){
  let town=townData(),t=clamp(marketTier(),...REGION_GRADES[town.id]),usedNames=new Set([...s.allies.map(a=>a.name),...s.dismissedAllies.map(a=>a.name)]),recruits=[];
- for(let i=0;i<6;i++){let name,tries=0;do{name=choose(INN_FIRST)+' '+choose(INN_LAST);tries++}while(usedNames.has(name)&&tries<100);if(usedNames.has(name))continue;usedNames.add(name);let cls=choose(i<4?town.classes:Object.keys(CLASSES)),role=CLASS_ROLES[cls],rank=rareHireRank(t);if(i===0)rank=Math.min(rank,2);let level=Math.max(1,Math.min(s.level+town.tier,1+rank+rnd(0,Math.max(1,Math.floor(s.level/5)))));recruits.push({id:uid(),name,class:cls,role,rank,level,cost:Math.round(45*(rank+1)**2+10*(level-1)),sold:false})}
+ for(let i=0;i<6;i++){let name,tries=0;do{name=choose(INN_FIRST)+' '+choose(INN_LAST);tries++}while(usedNames.has(name)&&tries<100);if(usedNames.has(name))continue;usedNames.add(name);let cls=choose(i<4?town.classes:Object.keys(CLASSES)),role=CLASS_ROLES[cls],potential=rareHireRank(t);let level=trainedLevel(potential),rank=Math.floor(level/10);recruits.push({id:uid(),name,class:cls,role,rank,potential,level,cost:Math.round(45*(rank+1)**2+10*(level-1)),sold:false})}
  s.innStock={generation:(s.innStock?.generation||0)+1,day:s.day,at:milestoneCount(),recruits,town:town.id}
 };
 normalize=function(){

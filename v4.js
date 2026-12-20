@@ -106,7 +106,7 @@ function extraEventChoices(r,d){
 }
 dungeonUI=function(){
  let d=s.dungeon,r=d?.rooms[d.stage],e=EXTRA_EVENTS[r?.kind];if(!e)return v3DungeonUI();
- let z=DUNGEONS[d.zone],lead=r.kind==='rumour'?'<div class="tile section"><b>Rumour: '+esc(RARE_RECRUITS[d.zone].name)+'</b><p>'+esc(RARE_RECRUITS[d.zone].role)+' · '+rtag(RARE_RECRUITS[d.zone].rank)+' · '+esc(RARE_RECRUITS[d.zone].trait)+'</p><small>Obtain the introduction and survive all eight stages; the guest will wait at the local inn.</small></div>':'';
+ let z=DUNGEONS[d.zone],lead=r.kind==='rumour'?'<div class="tile section"><b>Rumour: '+esc(RARE_RECRUITS[d.zone].name)+'</b><p>'+esc(RARE_RECRUITS[d.zone].role)+' · '+esc(RARE_RECRUITS[d.zone].trait)+'</p><small>Obtain the introduction and survive all eight stages; the guest will wait at the local inn.</small></div>':'';
  return panel(r.name,'<div class="flex"><b>'+rtag(dungeonRank(d.zone))+' '+esc(z.name)+'</b><span class="gold">Stage '+(d.stage+1)+' / 8</span></div>'+dungeonProgress()+'<p class="storytext">'+esc(r.text)+'</p>'+lead+(d.innLead?'<div class="notice">Introduction secured. Finish this expedition to unlock '+esc(RARE_RECRUITS[d.zone].name)+'.</div>':'')+'<div class="stack">'+extraEventChoices(r,d)+'</div><h3 class="section">Expedition history</h3><div class="log">'+d.history.slice(-4).reverse().map(x=>'<div>'+esc(x)+'</div>').join('')+'</div>'+button('Abandon expedition','returnTown()',false,'ghost small'),z.art,'Expedition · '+r.name)
 };
 dungeonChoice=function(c){
@@ -142,6 +142,6 @@ dungeonChoice=function(c){
  case 'introduction':if(!pay(eventFee(k)))return;d.innLead=true;return done('Paid for an introduction to '+RARE_RECRUITS[d.zone].name+'. Finish the dungeon.');
  }
 };
-advanceDungeon=function(outcome,combat=false){let d=s.dungeon;if(d?.stage===7&&d.innLead&&!s.rareInn[d.zone]){s.rareInn[d.zone]={unlockedDay:s.day,recruited:false};log('SYSTEM: '+RARE_RECRUITS[d.zone].name+' is now waiting at the local inn!')}v3AdvanceDungeon(outcome,combat)};
+advanceDungeon=function(outcome,combat=false){let d=s.dungeon;if(d?.stage===7&&d.innLead&&!s.rareInn[d.zone]){s.rareInn[d.zone]={unlockedDay:s.day,recruited:false,potential:rollPotential()};log('SYSTEM: '+RARE_RECRUITS[d.zone].name+' is now waiting at the local inn!')}v3AdvanceDungeon(outcome,combat)};
 battleUI=function(){let h=v3BattleUI(),i=stats().weaponItem;if(i){let q=weaponProfile(i);h=h.replace('<h3 class="section">Your turn</h3>','<div class="tile section"><small>'+esc(q.label||'Weapon')+' · '+esc(q.desc||'')+(i.path?' · '+esc(weaponPath(i).name):'')+'</small></div><h3 class="section">Your turn</h3>')}return h};
 
